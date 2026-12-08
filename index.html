@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planto</title>
+<link rel="shortcut icon" href="./favicon-32x32.png" type="image/x-icon">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #131a14;
+    --text: #e9ece6;  
+    --muted: #b9beb4;
+    --accent: #7fd36b;
+    --glass: rgba(255,255,255,.07);
+    --glass-border: rgba(255,255,255,.18);
+    --panel: #1e2d20;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ===== Hero ===== */
+  .hero {
+    position: relative;
+    max-width: 1760px; width: 100%; margin: 0 auto;
+    padding-bottom: 140px;
+    background: url("./nagy-arnold-X_IvVDuHvDQ-unsplash 1.svg") center / cover no-repeat;
+    isolation: isolate;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: -2;
+    background: url("./bush.jpg") center bottom / cover no-repeat;
+    opacity: .9;
+  }
+  .hero::after { /* dark overlay */
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, rgba(10,16,11,.7) 0%, rgba(10,16,11,.2) 60%);
+  }
+
+  /* ===== Navbar ===== */
+  .navbar { display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 84px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; }
+  .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+  .nav-links a { color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .caret { border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid currentColor; }
+  .actions { display: flex; align-items: center; gap: 28px; }
+  .icon-btn { background: none; border: 0; color: var(--text); cursor: pointer; display: grid; place-items: center; padding: 4px; }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .icon-btn:hover { color: var(--accent); }
+  .menu-btn span { display: block; height: 2px; background: var(--text); border-radius: 2px; }
+  .menu-btn span:first-child { width: 18px; margin-bottom: 5px; }
+  .menu-btn span:last-child { width: 14px; margin-left: auto; }
+
+  /* ===== Hero intro ===== */
+  .hero-main {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 40px;
+    padding: 90px 126px 0;
+  }
+  .hero-content { max-width: 560px; }
+  .hero-content h1 { font-size: clamp(40px, 7vw, 64px); font-weight: 600; line-height: 1.1; letter-spacing: -.5px; color: #c4c9bf; }
+  .hero-content p { margin: 36px 0 0 12px; max-width: 440px; font-size: 13px; line-height: 1.5; }
+  .hero-btns { display: flex; align-items: center; gap: 16px; margin: 16px 0 0 12px; }
+  .btn {
+    background: transparent; color: var(--text); cursor: pointer;
+    border: 1px solid rgba(255,255,255,.55); border-radius: 8px;
+    padding: 10px 28px; font: 500 14px "Inter", sans-serif;
+    transition: background .2s, color .2s;
+  }
+  .btn:hover { background: var(--text); color: #131a14; }
+  .demo { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: var(--text); cursor: pointer; font: 400 11px "Inter", sans-serif; }
+  .demo .circle { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); display: grid; place-items: center; }
+  .demo svg { width: 12px; height: 12px; fill: var(--text); margin-left: 2px; }
+
+  /* ===== Glass ===== */
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 0 20px #fff;
+  }
+
+  /* Plant card */
+  .plant-card {
+    position: relative; flex: 0 0 256px; width: 256px; height: 322px; margin-top: 90px;
+    border-radius: 36px; padding: 0 18px 18px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .plant-card .plant-img { position: absolute; left: 50%; top: -68px; transform: translateX(-50%); width: 310px; height: 320px; object-fit: contain; max-width: none; }
+  .plant-card small { font-size: 12px; color: var(--muted); font-weight: 300; }
+  .plant-card .row { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 14px; }
+  .plant-card h3 { font-size: 19px; font-weight: 400; }
+  .plant-card .arrow { width: 14px; height: 14px; stroke: var(--text); fill: none; stroke-width: 2; }
+  .plant-card .btn { align-self: flex-start; padding: 8px 20px; font-size: 13px; }
+  .dots { display: flex; gap: 6px; justify-content: center; margin-top: 18px; }
+  .dots i { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.6); }
+  .dots i:first-child { width: 10px; border-radius: 3px; background: #fff; }
+
+  /* Review mini card */
+  .review-card { width: 204px; margin: 70px 0 0 -40px; border-radius: 24px; padding: 20px 18px; }
+  .review-head { display: flex; align-items: center; gap: 14px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #8d7bff, #5b6dff); }
+  .review-head strong { display: block; font-weight: 400; font-size: 12px; }
+  .stars { color: #fff; font-size: 9px; letter-spacing: 3px; margin-top: 2px; }
+  .review-card p { margin-top: 14px; font-size: 9px; line-height: 1.35; color: var(--muted); }
+
+  /* ===== Trendy plants (feature cards) ===== */
+  .section-title { text-align: center; font-size: clamp(28px, 4vw, 40px); font-weight: 600; margin: 150px 0 0; }
+  .feature {
+    position: relative; display: flex; align-items: center; justify-content: flex-end;
+    width: calc(100% - 200px); max-width: 1505px; min-height: 462px;
+    margin: 190px auto 0; padding: 0 60px; border-radius: 70px;
+  }
+  .feature .info { width: 600px; max-width: 100%; margin-right: 40px; }
+  .feature h3 { margin: 0 0 14px; font-size: 22px; font-weight: 500; }
+  .feature h2 { margin: 0 0 14px; font-size: 12px; font-weight: 600; line-height: 1.5; }
+  .feature .price { font-size: 22px; font-weight: 600; margin-bottom: 14px; }
+  .feature .feature-img { position: absolute; left: 50px; top: -120px; width: 650px; height: auto; pointer-events: none; }
+  .feature.reverse { justify-content: flex-start; }
+  .feature.reverse .info { margin: 0 0 0 140px; width: 568px; }
+  .feature.reverse .feature-img { left: auto; right: 60px; top: -156px; width: auto; height: 665px; }
+  .feature-actions { display: flex; align-items: center; gap: 18px; }
+  .feature-actions .btn { width: 108px; padding: 8px 0; text-align: center; }
+  .bag-btn { width: 32px; height: 32px; display: grid; place-items: center; background: transparent; border: 1px solid #fff; border-radius: 9px; cursor: pointer; padding: 0; }
+  .bag-btn svg { width: 18px; height: 18px; }
+
+  /* ===== Top selling ===== */
+  .top-selling { max-width: 1760px; margin: 100px auto 0; padding: 100px 24px 72px; background: var(--panel); }
+  .pill-title { display: inline-block; padding: 8px 22px; font-size: 24px; font-weight: 600; color: #fff; border-left: 2px solid #7fd34a; border-right: 2px solid #7fd34a; border-radius: 12px; }
+  .center { text-align: center; }
+  .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 130px 60px; max-width: 1100px; margin: 110px auto 0; }
+  .product { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.18); border-radius: 28px; padding: 0 40px 36px; }
+  .product img { display: block; height: 250px; max-width: 100%; object-fit: contain; margin: -70px auto 24px; }
+  .product h3 { margin-bottom: 12px; font-size: 16px; font-weight: 400; color: #f1f4ef; }
+  .product p { margin-bottom: 20px; font-size: 11px; line-height: 1.5; color: #aab4a7; }
+  .product .bottom { display: flex; justify-content: space-between; align-items: center; font-size: 16px; color: #f1f4ef; }
+  .product button { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid rgba(255,255,255,.5); border-radius: 8px; color: #fff; font-size: 13px; cursor: pointer; }
+
+  /* ===== Reviews ===== */
+  .reviews { padding: 100px 60px 0; max-width: 1320px; margin: 0 auto; }
+  .reviews .title { display: inline-block; padding: 14px 28px; font-size: clamp(28px, 4vw, 38px); font-weight: 600; border-top: 2px solid #4a7a2e; border-left: 2px solid #4a7a2e; border-radius: 18px 0 18px 0; }
+  .review-list { display: flex; gap: 40px; margin-top: 110px; flex-wrap: wrap; justify-content: center; }
+  .review { flex: 1 1 300px; max-width: 400px; padding: 36px 32px; background: #263626; border: 1px solid #3a4a3a; border-radius: 50px 40px 50px 40px; }
+  .review .head { display: flex; align-items: center; gap: 16px; }
+  .review .head img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
+  .review .name { font-size: 20px; font-weight: 600; }
+  .review .stars-lg { color: #e6e600; font-size: 16px; letter-spacing: 3px; margin-top: 6px; }
+  .review p { margin-top: 32px; font-size: 15px; line-height: 1.7; color: #c9d1c9; }
+
+  /* ===== Best O2 ===== */
+  .best { padding: 150px 60px 0; max-width: 1320px; margin: 0 auto; }
+  .best .title { display: inline-block; padding: 12px 26px; font-size: clamp(26px, 4vw, 30px); font-weight: 600; border-top: 2px solid #4a7a2e; border-left: 2px solid #4a7a2e; border-radius: 16px 0 16px 0; }
+  .best-box { display: flex; align-items: center; flex-wrap: wrap; gap: 40px; margin-top: 130px; padding: 40px 60px 40px 40px; background: #223222; border: 1px solid #3a4a3a; border-radius: 50px; }
+  .best-img { flex: 1 1 380px; display: flex; justify-content: center; margin-top: -110px; }
+  .best-img img { width: 420px; height: 420px; object-fit: contain; }
+  .best-text { flex: 1 1 380px; }
+  .best-text h3 { margin-bottom: 28px; font-size: 22px; font-weight: 500; color: #d4dcd4; }
+  .best-text p { margin-bottom: 22px; font-size: 15px; font-weight: 600; line-height: 1.6; color: #fff; }
+  .best-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; }
+  .best-bottom a { display: inline-block; padding: 10px 34px; border: 1px solid #8a9a8a; border-radius: 6px; color: #d4dcd4; font-size: 15px; text-decoration: none; }
+  .pager { display: flex; align-items: center; gap: 22px; font-size: 14px; color: #d4dcd4; }
+  .pager .arr { font-size: 20px; }
+  .pager-dots { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 48px; }
+  .pager-dots span { width: 8px; height: 8px; border-radius: 50%; background: #9aa59a; }
+  .pager-dots span:first-child { width: 26px; border-radius: 4px; }
+
+  /* ===== Footer ===== */
+  footer { margin-top: 90px; background: #1f2e20; padding: 60px; }
+  .footer-top, .footer-bottom { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 50px; justify-content: space-between; }
+  .footer-brand { flex: 1 1 340px; max-width: 420px; }
+  .footer-logo { display: flex; align-items: center; gap: 12px; font-size: 36px; font-weight: 700; }
+  .footer-brand p { margin-top: 22px; font-size: 15px; font-weight: 600; line-height: 1.6; }
+  .footer-h { font-size: 16px; font-weight: 700; margin-bottom: 22px; }
+  .footer-links { display: flex; flex-direction: column; gap: 18px; font-size: 13px; font-weight: 500; }
+  .footer-links a { color: #fff; text-decoration: none; }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-sub { flex: 1 1 340px; max-width: 420px; }
+  .subscribe { display: flex; border: 1px solid #8a9a8a; border-radius: 4px; overflow: hidden; }
+  .subscribe input { flex: 1; min-width: 0; padding: 14px 16px; background: transparent; border: 0; outline: 0; color: #fff; font: 14px inherit; font-family: inherit; }
+  .subscribe button { padding: 0 22px; background: #fff; color: #000; border: 0; font-weight: 700; font-size: 13px; font-family: inherit; cursor: pointer; }
+  .footer-bottom { margin-top: 60px; align-items: center; font-size: 14px; font-weight: 600; gap: 20px; }
+  .socials { display: flex; gap: 34px; }
+  .copy { font-size: 12px; }
+
+  /* =========================================================
+     MEDIA QUERIES
+     ========================================================= */
+
+  /* Laptop */
+  @media (max-width: 1280px) {
+    .hero-main { padding: 70px 60px 0; }
+    .feature { width: calc(100% - 120px); }
+    .feature .feature-img { width: 520px; }
+    .feature.reverse .feature-img { height: 560px; top: -110px; }
+    .feature.reverse .info { margin-left: 60px; }
+  }
+
+  /* Tablet */
+  @media (max-width: 1024px) {
+    .nav-links { gap: 22px; }
+    .hero-main { padding: 60px 32px 0; }
+    .review-card { margin-left: 0; }
+    .feature { width: calc(100% - 64px); padding: 0 40px; }
+    .feature .feature-img { width: 400px; left: 20px; top: -90px; }
+    .feature .info { width: 420px; margin-right: 0; }
+    .feature.reverse .feature-img { height: 460px; right: 20px; top: -90px; }
+    .feature.reverse .info { width: 420px; margin-left: 20px; }
+    .products { gap: 120px 32px; }
+    .reviews, .best { padding-left: 32px; padding-right: 32px; }
+    .best-box { padding: 40px 32px; }
+  }
+
+  /* Small tablet / phone landscape */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hero { padding-bottom: 80px; }
+    .hero-main { flex-direction: column; align-items: stretch; padding: 40px 24px 0; }
+    .hero-content { max-width: none; }
+    .plant-card { align-self: center; margin-top: 110px; }
+    .review-card { width: 100%; max-width: 300px; margin-top: 40px; }
+
+    .section-title { margin-top: 110px; }
+    .feature, .feature.reverse {
+      flex-direction: column; align-items: flex-start; justify-content: flex-start;
+      min-height: 0; padding: 0 28px 36px; border-radius: 48px; margin-top: 150px;
+    }
+    .feature .feature-img, .feature.reverse .feature-img {
+      position: static; display: block; width: 80%; max-width: 380px; height: auto;
+      margin: -110px auto 20px;
+    }
+    .feature .info, .feature.reverse .info { width: 100%; margin: 0; }
+
+    .top-selling { padding: 80px 20px 56px; }
+    .reviews { padding-top: 80px; }
+    .review-list { margin-top: 70px; }
+    .best { padding-top: 110px; }
+    .best-img { margin-top: -100px; }
+    .best-img img { width: 300px; height: 300px; }
+  }
+
+  /* Phone */
+  @media (max-width: 600px) {
+    .navbar { padding: 0 16px; height: 68px; }
+    .actions { gap: 16px; }
+    .hero-main { padding: 28px 16px 0; }
+    .hero-content p, .hero-btns { margin-left: 0; }
+    .hero-btns { flex-wrap: wrap; }
+    .plant-card { width: 100%; max-width: 256px; flex-basis: auto; }
+
+    .feature, .feature.reverse { width: calc(100% - 32px); padding: 0 20px 28px; }
+    .feature h3 { font-size: 19px; }
+    .feature .price { font-size: 20px; }
+    .products { gap: 110px 20px; margin-top: 90px; }
+    .product { padding: 0 24px 28px; }
+    .pill-title { font-size: 20px; }
+
+    .reviews, .best { padding-left: 16px; padding-right: 16px; }
+    .review-list { gap: 24px; }
+    .review { padding: 28px 22px; }
+    .best-box { padding: 28px 20px; gap: 24px; border-radius: 36px; }
+    .best-text h3 { font-size: 19px; margin-bottom: 18px; }
+    .best-text p { font-size: 14px; }
+    .best-bottom { flex-wrap: wrap; }
+
+    footer { padding: 40px 20px; margin-top: 60px; }
+    .footer-top { gap: 32px; }
+    .footer-logo { font-size: 30px; }
+    .footer-bottom { margin-top: 40px; justify-content: center; text-align: center; }
+  }
+
+  /* Very small phones */
+  @media (max-width: 380px) {
+    .hero-content h1 { font-size: 36px; }
+    .feature .btn { width: 96px; }
+    .subscribe button { padding: 0 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="#" class="logo">Planto.</a>
+
+    <ul class="nav-links">
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Plants Type <span class="caret"></span></a></li>
+      <li><a href="#">More</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+
+    <div class="actions">
+      <button class="icon-btn" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="Cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" aria-label="Menu"><div><span></span><span></span></div></button>
+    </div>
+  </header>
+
+  <!-- Hero intro -->
+  <div class="hero-main">
+    <div>
+      <div class="hero-content">
+        <h1>Breath Natural</h1>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <div class="hero-btns">
+          <button class="btn">Explore</button>
+          <button class="demo">
+            <span class="circle"><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg></span>
+            Live Demo...
+          </button>
+        </div>
+      </div>
+
+      <article class="review-card glass">
+        <div class="review-head">
+          <img class="avatar" src="./unsplash_3TLl_97HNJo.svg" alt="">
+          <div>
+            <strong>Alena Patel</strong>
+            <div class="stars" aria-label="5 stars">★★★★★</div>
+          </div>
+        </div>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt...</p>
+      </article>
+    </div>
+
+    <article class="plant-card glass">
+      <img class="plant-img" src="./Rose Gold Feminine Calligraphy Monogram Logo(15) 1.svg" alt="Calathea plant">
+      <small>Trendy House Plant</small>
+      <div class="row">
+        <h3>Calathea plant</h3>
+        <svg class="arrow" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+      </div>
+      <button class="btn">Buy Now</button>
+      <div class="dots"><i></i><i></i><i></i></div>
+    </article>
+  </div>
+
+  <h2 class="section-title">Our Trendy Plants</h2>
+
+  <!-- Feature 1 -->
+  <article class="feature glass">
+    <img class="feature-img" src="./Rose Gold Feminine Calligraphy Monogram Logo(15) 1.svg" alt="Calathea plant">
+    <div class="info">
+      <h3>For Small Desks</h3>
+      <h2>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua</h2>
+      <div class="price">Rs. 599/-</div>
+      <div class="feature-actions">
+        <button class="btn">Explore</button>
+        <button class="bag-btn" aria-label="Add to bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+        </button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Feature 2 -->
+  <article class="feature reverse glass">
+    <div class="info">
+      <h3>For Fresh Air</h3>
+      <h2>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua</h2>
+      <div class="price">Rs. 579/-</div>
+      <div class="feature-actions">
+        <button class="btn">Explore</button>
+        <button class="bag-btn" aria-label="Add to bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+        </button>
+      </div>
+    </div>
+    <img class="feature-img" src="./Rose Gold Feminine Calligraphy Monogram Logo(20) 2.svg" alt="Plant">
+  </article>
+</section>
+
+<!-- TOP SELLING -->
+<section class="top-selling">
+  <div class="center"><h2 class="pill-title">Our Top Selling</h2></div>
+
+  <div class="products">
+    <div class="product">
+      <img src="./Rose Gold Feminine Calligraphy Monogram Logo(15) 1.svg" alt="Calathea plant">
+      <h3>Calathea plant</h3>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit</p>
+      <div class="bottom"><span>Rs. 309/-</span><button aria-label="Add to cart">🛍</button></div>
+    </div>
+    <div class="product">
+      <img src="./Rose Gold Feminine Calligraphy Monogram Logo(20) 4.png" alt="Desk plant">
+      <h3>Desk plant</h3>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit</p>
+      <div class="bottom"><span>Rs. 359/-</span><button aria-label="Add to cart">🛍</button></div>
+    </div>
+    <div class="product">
+      <img src="./Rose Gold Feminine Calligraphy Monogram Logo(20) 5.svg" alt="Calathea ai plant">
+      <h3>Calathea ai plant</h3>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit</p>
+      <div class="bottom"><span>Rs. 399/-</span><button aria-label="Add to cart">🛍</button></div>
+    </div>
+    <div class="product">
+      <img src="./Rose Gold Feminine Calligraphy Monogram Logo(20) 6.svg" alt="Cal 874 plant">
+      <h3>Cal 874 plant</h3>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit</p>
+      <div class="bottom"><span>Rs. 259/-</span><button aria-label="Add to cart">🛍</button></div>
+    </div>
+    <div class="product">
+      <img src="./Rose Gold Feminine Calligraphy Monogram Logo(20) 7.svg" alt="Show plant">
+      <h3>Show plant</h3>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit</p>
+      <div class="bottom"><span>Rs. 759/-</span><button aria-label="Add to cart">🛍</button></div>
+    </div>
+    <div class="product">
+      <img src="./Rose Gold Feminine Calligraphy Monogram Logo(20) 8.svg" alt="Calat O2 plant">
+      <h3>Calat O2 plant</h3>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit</p>
+      <div class="bottom"><span>Rs. 659/-</span><button aria-label="Add to cart">🛍</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOMER REVIEWS -->
+<section class="reviews">
+  <div class="center"><h2 class="title">Customer Review</h2></div>
+
+  <div class="review-list">
+    <div class="review">
+      <div class="head">
+        <img src="./unsplash_3TLl_97HNJo.svg" alt="">
+        <div>
+          <div class="name">Maxn Raval</div>
+          <div class="stars-lg" aria-label="5 stars">★★★★★</div>
+        </div>
+      </div>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,</p>
+    </div>
+    <div class="review">
+      <div class="head">
+        <img src="./unsplash_3TLl_97HNJo.svg" alt="">
+        <div>
+          <div class="name">Venely K</div>
+          <div class="stars-lg" aria-label="5 stars">★★★★★</div>
+        </div>
+      </div>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,</p>
+    </div>
+    <div class="review">
+      <div class="head">
+        <img src="./unsplash_3TLl_97HNJo.svg" alt="">
+        <div>
+          <div class="name">Lii Thakur</div>
+          <div class="stars-lg" aria-label="5 stars">★★★★★</div>
+        </div>
+      </div>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,</p>
+    </div>
+  </div>
+</section>
+
+<!-- OUR BEST O2 -->
+<section class="best">
+  <div class="center"><h2 class="title">Our Best O2</h2></div>
+
+  <div class="best-box">
+    <div class="best-img">
+      <img src="./Rose Gold Feminine Calligraphy Monogram Logo(15) 1.svg" alt="Calathea plant">
+    </div>
+    <div class="best-text">
+      <h3>We Have Small And Best O2 Plants Collection</h3>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua</p>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>
+      <div class="best-bottom">
+        <a href="#">Explore</a>
+        <div class="pager"><span class="arr">‹</span><span>01/03</span><span class="arr">›</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager-dots"><span></span><span></span><span></span></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo"><span aria-hidden="true">🪴</span>Planto.</div>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    </div>
+    <div>
+      <div class="footer-h">Quick Links</div>
+      <div class="footer-links">
+        <a href="#">Home</a>
+        <a href="#">Types of Plants</a>
+        <a href="#">Contact</a>
+        <a href="#">Privacy</a>
+      </div>
+    </div>
+    <div class="footer-sub">
+      <div class="footer-h">For Every Update</div>
+      <div class="subscribe">
+        <input type="email" placeholder="Enter Email" aria-label="Email">
+        <button type="button">SUBSCRIBE</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="socials"><span>FB</span><span>TW</span><span>LI</span></div>
+    <div class="copy">Planto © All rights reserved</div>
+  </div>
+</footer>
+
+</body>
+</html>
